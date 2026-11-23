@@ -68,6 +68,13 @@ initDatabase() {
     sed -i "s|LDAP_ROOT_PASSWD_ENCRYPTED|${LDAP_ROOT_PASSWD_ENCRYPTED}|g" $LDIF_FILE
     ldapadd -Y EXTERNAL -H ldapi:/// -f $LDIF_FILE
     
+    echo "Step 005-add-ppolicy-technical.ldif..."
+    LDIF_FILE=$WORKSPACE/005-add-ppolicy-technical.ldif
+    cp -f $WORKSPACE/005-add-ppolicy-technical.ldif.docker-init $LDIF_FILE
+    sed -i "s|LDAP_OLC_SUFFIX|${LDAP_OLC_SUFFIX}|g" $LDIF_FILE
+    sed -i "s|LDAP_TECHNICAL_USER_CN|${LDAP_TECHNICAL_USER_CN}|g" $LDIF_FILE
+    ldapmodify -Y EXTERNAL -H ldapi:/// -f $LDIF_FILE
+
     touch $LDAP_INIT_FLAG_FILE
     SLAPD_PID=`cat /var/run/slapd/slapd.pid`
     kill $SLAPD_PID

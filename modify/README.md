@@ -84,3 +84,28 @@ Zanim zaczniesz zmieniać, sprawdź aktualny stan:
 ```bash
 ldapsearch -Q -LLL -Y EXTERNAL -H ldapi:/// -b "cn=config" "(olcDatabase={-1}frontend)" olcPasswordHash
 ```
+
+## Polityka haseł dla kont technicznych (`ou=Technical`)
+
+Domyślna polityka (`cn=default`) ma `pwdMustChange: TRUE`. Gdy administrator zmieni hasło konta technicznego (np. `GIToperator`), ppolicy ustawia na nim `pwdReset: TRUE` i `slapd` pozwala wtedy tylko na bind i zmianę hasła. Pozostałe operacje (np. wyszukiwanie wykonywane przez stronę zmiany hasła) kończą się błędem `Insufficient access` z komunikatem `Operations are restricted to bind/unbind/abandon/StartTLS/modify password`.
+
+Plik `005-add-ppolicy-technical.ldif.docker-init` tworzy politykę `cn=technical` (bez `pwdMustChange` i bez wygasania hasła) i przypisuje ją kontu technicznemu. Przy nowej instalacji robi to `startServer.sh`.
+
+### Istniejąca instalacja (init już się wykonał)
+
+W kontenerze `openldap_database` (podstaw własny sufiks i nazwę konta):
+```bash
+cd /opt/modify
+sed -e "s|LDAP_OLC_SUFFIX|dc=ibpm,dc=pro|g" -e "s|LDAP_TECHNICAL_USER_CN|GIToperator|g" \
+    005-add-ppolicy-technical.ldif.docker-init > 005-add-ppolicy-technical.ldif
+ldapmodify -Y EXTERNAL -H ldapi:/// -f 005-add-ppolicy-technical.ldif
+```
+Jeśli konto ma już ustawione `pwdReset: TRUE`, usuń je jednorazowo:
+```bash
+ldapmodify -Y EXTERNAL -H ldapi:/// <<'LDIF'
+dn: cn=GIToperator,ou=Technical,dc=ibpm,dc=pro
+changetype: modify
+delete: pwdReset
+LDIF
+```
+Sprawdzenie: `ldapsearch -Y EXTERNAL -H ldapi:/// -b "cn=GIToperator,ou=Technical,dc=ibpm,dc=pro" -s base pwdReset pwdPolicySubentry`

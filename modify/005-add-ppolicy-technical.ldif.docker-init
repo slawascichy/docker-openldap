@@ -1,0 +1,29 @@
+#######################################################################
+# Password policy for technical (service) accounts from ou=Technical.
+# Unlike the default policy, an admin password reset does NOT force the
+# account into "must change password" state (pwdMustChange: FALSE) and
+# the password does not expire (no pwdMaxAge). Otherwise the account
+# would be restricted to bind/modify-password only and services such as
+# the change password page would get "Insufficient access".
+#######################################################################
+dn: cn=technical,ou=Policies,LDAP_OLC_SUFFIX
+changetype: add
+objectClass: top
+objectClass: device
+objectClass: pwdPolicy
+cn: technical
+pwdAttribute: userPassword
+pwdMinLength: 12
+pwdInHistory: 0
+pwdMustChange: FALSE
+pwdLockout: TRUE
+pwdMaxFailure: 10
+pwdLockoutDuration: 300
+pwdFailureCountInterval: 300
+pwdAllowUserChange: TRUE
+
+# Assign the policy to the technical account
+dn: cn=LDAP_TECHNICAL_USER_CN,ou=Technical,LDAP_OLC_SUFFIX
+changetype: modify
+add: pwdPolicySubentry
+pwdPolicySubentry: cn=technical,ou=Policies,LDAP_OLC_SUFFIX
