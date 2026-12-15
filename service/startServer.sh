@@ -116,5 +116,23 @@ export LOG_FILE=/var/log/slapd.log
 touch $LOG_FILE
 echo "Starting LDAP deamon..."
 /usr/sbin/slapd -u openldap -g openldap -d $SERVER_DEBUG -h "$SLAPD_URLS" -F $SLAPD_OPTIONS >> $LOG_FILE 2>&1 &
-tail -f $LOG_FILE
+SLAPD_RUN_PID=$!
+tail -f $LOG_FILE &
+TAIL_PID=$!
+
+# Skrypt jest PID 1 kontenera, a powloka jako PID 1 ignoruje SIGTERM, jesli nie ma trap. Bez tego kubelet/docker po
+# terminationGracePeriodSeconds konczyl kontener przez SIGKILL, bez czystego zamkniecia slapd (baza LMDB/MDB).
+stopServer() {
+    echo "SIGTERM: zamykam slapd..."
+    kill -TERM $SLAPD_RUN_PID 2>/dev/null
+    wait $SLAPD_RUN_PID 2>/dev/null
+    kill $TAIL_PID 2>/dev/null
+    exit 0
+}
+trap stopServer TERM INT
+# trap w bashu dziala dopiero po zakonczeniu polecenia pierwszoplanowego, dlatego wait na procesie w tle
+wait $SLAPD_RUN_PID
+STATUS=$?
+kill $TAIL_PID 2>/dev/null
+exit $STATUS
 #exec /usr/sbin/slapd -u openldap -g openldap -d $SERVER_DEBUG -h "$SLAPD_URLS" -F $SLAPD_OPTIONS

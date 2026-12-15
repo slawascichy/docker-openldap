@@ -58,5 +58,6 @@ RUN chmod a-x /etc/ldap/schema/* \
 VOLUME ["/var/lib/ldap", "/etc/ldap/slapd.d"]
 EXPOSE 80 389 636
 WORKDIR /opt/service
-CMD ["/bin/sh", "-c", "/opt/service/startServer.sh"]
+# postac exec: PID 1 to skrypt (bash z trap SIGTERM), a nie "sh -c", ktory jako PID 1 ignoruje SIGTERM
+CMD ["/opt/service/startServer.sh"]
 
