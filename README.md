@@ -123,9 +123,14 @@ https://raw.githubusercontent.com/slawascichy/docker-openldap/refs/heads/main/do
 For building the image you should use docker command:
 
 ```shell
-docker build -f Dockerfile -t scisoftware/openldap:ubuntu-24.04 .
+docker build -f Dockerfile -t scisoftware/openldap:build .
+SLAPD_VERSION=$(docker run --rm --entrypoint slapd scisoftware/openldap:build -VV 2>&1 | sed -n 's/.*slapd \([0-9.]*\).*/\1/p')
+docker tag scisoftware/openldap:build scisoftware/openldap:${SLAPD_VERSION}-ubuntu-26.04
 ```
-where ``ubuntu-24.04`` tag name is required by compositions (see composition definitions).
+The image tag has the form `<OpenLDAP version>-ubuntu-<Ubuntu version>`, e.g. `2.6.13-ubuntu-26.04`. The Ubuntu version is
+pinned in the `Dockerfile` (`ARG UBUNTU_VERSION`; change it with `--build-arg UBUNTU_VERSION=...` and use the same value in the tag),
+the OpenLDAP version (`slapd`) comes from the Ubuntu package, so it is read from the built image. Compositions should
+refer to the full tag.
 
 ### Push image to DockerHub
 
@@ -136,10 +141,10 @@ docker container ls
 docker container commit b9a8f7e273fa openldap:latest
  ```
 
- - We create a target image tag. Follow example where `ubuntu-24.04` is current version of image:
+ - We create a target image tag. Follow example where `2.6.13-ubuntu-26.04` is current version of image:
  ```shell
 docker image tag openldap:latest scisoftware/openldap:latest
-docker image tag openldap:latest scisoftware/openldap:ubuntu-24.04
+docker image tag openldap:latest scisoftware/openldap:2.6.13-ubuntu-26.04
  ```
  
  - Send created images into the world. Use the `-a` (or `--all-tags`) option to push all tags of a local image:

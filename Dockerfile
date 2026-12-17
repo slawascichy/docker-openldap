@@ -1,4 +1,6 @@
-FROM ubuntu:latest
+# Wersja systemu jest częścią znacznika obrazu (<wersja slapd>-ubuntu-<wersja systemu>), więc baza jest przypięta, a nie "latest".
+ARG UBUNTU_VERSION=26.04
+FROM ubuntu:${UBUNTU_VERSION}
 
 ENV LDAP_ORG_DC=sample
 ENV LDAP_OLC_SUFFIX=dc=${LDAP_ORG_DC},dc=example,dc=com

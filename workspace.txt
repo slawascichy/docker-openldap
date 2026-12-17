@@ -7,7 +7,10 @@
 # Budowanie kontenera
 docker build -f Dockerfile -t scisoftware/openldap:ubuntu-0.1 .
 sudo \ 
-docker build -f Dockerfile -t scisoftware/openldap:ubuntu-24.04 .
+docker build -f Dockerfile -t scisoftware/openldap:build .
+# tag: <wersja slapd>-ubuntu-<wersja systemu> (wersja systemu przypięta w Dockerfile: ARG UBUNTU_VERSION)
+SLAPD_VERSION=$(docker run --rm --entrypoint slapd scisoftware/openldap:build -VV 2>&1 | sed -n 's/.*slapd \([0-9.]*\).*/\1/p')
+docker tag scisoftware/openldap:build scisoftware/openldap:${SLAPD_VERSION}-ubuntu-26.04
 
 # Publikowanie obrazów
 # Dokumentacja poleca by bazować na działającym kontenerze - w sumie masz wtedy pewność, że obraz działa
