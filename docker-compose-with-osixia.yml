@@ -30,7 +30,7 @@ volumes:
  
 services:
   openldap:
-    image: scisoftware/openldap:ubuntu-24.04
+    image: scisoftware/openldap:2.6.13-ubuntu-26.04
     container_name: openldap_database
     networks:
       - default-network
